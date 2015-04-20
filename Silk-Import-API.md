@@ -22,7 +22,7 @@ This gist also contains [an example](https://gist.github.com/bergmark/77f23bcee8
 You will have a Silk account, for instance `silk@example.com` with the password `letmein`.
 
 ```shell
-curl https://api.silk.co/v1.13.4/user/signin/ \
+curl https://api.silk.co/v1.16/user/signin/ \
   -X POST \
   -H 'Content-Type:application/json' \
   -d '{"email":"silk@example.com","password":"letmein"}' \
@@ -44,8 +44,8 @@ The `silk_sid` cookie must be used for authentication in subsequent requests
 
 ### Checking site availability
 
-```
-curl https://api.silk.co/v1.13.4/site/available \
+```shell
+curl https://api.silk.co/v1.16/site/available \
   -b 'silk_sid=...' \
   -X POST \
   -H 'Content-Type:text/plain' \
@@ -58,8 +58,8 @@ true
 
 ### Creating a site
 
-```
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co \
+```shell
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co \
   -b 'silk_sid=...' \
   -X PUT \
   -H 'Content-Type:application/json' \
@@ -72,7 +72,7 @@ This request gives a HTTP 200 on success.
 ### Creating an import job
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/upload-json \
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/upload-json \
   -b 'silk_sid=...' \
   -X POST \
   -H 'Content-Type:application/json' \
@@ -90,7 +90,7 @@ Response type: [Import](#import)
 ### Updating settings
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310 \
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310 \
   -b 'silk_sid=...' \
   -X PUT \
   -H 'Content-Type:application/json' \
@@ -104,7 +104,7 @@ This request gives the same type of response as the original `POST`.
 When importing a CSV you can preview the generated JSON structure, this is also possible for JSON uploads but you will get the same data as you uploaded back (although the number of pages will be limited).
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/preview \
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/preview \
   -b 'silk_sid=...' \
   -X POST \
   -i \
@@ -118,7 +118,7 @@ Response type: [`Array<Page>`](#page)
 ### Starting an import
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/start \
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/start \
   -b 'silk_sid=...' \
   -X POST \
   -H 'Content-Type:application/json'
@@ -130,7 +130,7 @@ If you received a warning about already existing page URIs you need to either re
 ### Checking the status/progress of an import
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/progress \
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/190cde13-65c1-4d54-ae09-4a31971c8310/progress \
   -b 'silk_sid=...' \
   -X POST \
   -i
@@ -145,7 +145,7 @@ Response type [`Progress`](#progress)
 * A job that is `new` or `inProgress` can be aborted. Depending on the timing an `inProgress` import may complete before the abort request is handled.
 
 ```shell
-curl http://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/aa271758-8290-43cc-a790-7244d014e9act \
+curl http://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/aa271758-8290-43cc-a790-7244d014e9act \
   -b 'silk_sid=...' \
   -X DELETE \
   -i
@@ -157,7 +157,7 @@ curl http://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/aa271758-8290-
 An import that has progress `errored` or `aborted` may be reset to change it's progress to `new`. It will keep the associated uploaded pages and settings, and can be configured and started as a normal `new` import.
 
 ```shell
-curl http://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/import/id/aa271758-8290-43cc-a790-7244d014e9ac/reset \
+curl http://api.silk.co/v1.16/site/uri/<NAME>.silk.co/import/id/aa271758-8290-43cc-a790-7244d014e9ac/reset \
   -b 'silk_sid=...' \
   -X POST \
   -i
@@ -175,7 +175,7 @@ For an immediate import the upload, configure, and start end points can be combi
 ### Inviting a User
 
 ```shell
-curl https://api.silk.co/v1.13.4/site/uri/<NAME>.silk.co/invite/email/<EMAIL>
+curl https://api.silk.co/v1.16/site/uri/<NAME>.silk.co/invite/email/<EMAIL>
   -b 'silk_sid=...' \
   -H 'Content-Type:application/json' \
   -d '{"canRead":true,"canWrite":true,"isAdmin":true}'
@@ -415,6 +415,7 @@ The possible progress responses are:
 * `{ "new" : {} }`: The import has not been started (a request has not been sent to `start`)
 * `{ "queued" : {} }`: The import is waiting to start
 * `{ "inProgress" : { "total" : 100, "imported" : 30, "errored" : 0 } }`: The import is being performed. The progress updates while the import is running
+* `{ "calculatingTagList" : {} }`: The tag metadata for this import is being calculated.
 * `{ "completed" : {} }`: The import has been successfully performed
 * `{ "errored" : {} }`: There was an error finishing the import, you can `restart` to reset the status to `new`
 * `{ "aborted" : {} }`: The import was manually aborted, you can `restart` to reset the status to `new`
